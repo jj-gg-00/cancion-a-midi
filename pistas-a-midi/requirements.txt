@@ -1,0 +1,17 @@
+# Transkun no funciona con versiones de torch más nuevas.
+torch==2.11.*
+torchaudio==2.11.*
+librosa
+mir_eval
+moduleconf
+onnxruntime
+pretty_midi
+resampy
+scikit-learn
+scipy
+setuptools<81
+sortedcontainers
+soundfile
+soxr
+tinysoundfont
+tqdm

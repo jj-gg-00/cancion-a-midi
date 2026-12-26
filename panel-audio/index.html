@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de audio</title>
+<style>
+/* Azul y verde se reservan para las manos; el resto de la página usa tinta y un solo acento. */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#eceae6, #17191c);
+  --placa: light-dark(#f8f7f4, #202327);
+  --hueco: light-dark(#e1ded8, #121416);
+  --linea: light-dark(#cfcbc3, #353a40);
+  --tinta: light-dark(#1f2225, #e9e7e2);
+  --suave: light-dark(#5d6166, #a0a5ab);
+  --acento: light-dark(#a8420f, #ff9a5c);
+  --sobre-acento: light-dark(#ffffff, #1d1208);
+  --izq: light-dark(#1f63c4, #6aa9ff);
+  --der: light-dark(#23793a, #64cf7d);
+  --sobre-mano: light-dark(#ffffff, #0d1512);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px 24px 120px; background: var(--fondo); color: var(--tinta);
+  font: 15px/1.45 Bahnschrift, "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 880px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 17px; font-weight: 600; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--linea); background: var(--placa); border-radius: 6px; padding: 6px 12px; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--suave); }
+button:disabled { opacity: .45; cursor: default; }
+button.principal { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); font-weight: 600; }
+button.texto { border: 0; background: none; padding: 4px 0; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.nueva { display: grid; gap: 14px; }
+.url { display: flex; gap: 8px; }
+.url input { flex: 1; min-width: 0; padding: 11px 13px; border: 1px solid var(--linea); border-radius: 6px; background: var(--placa); }
+.fichas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fichas > span { color: var(--suave); margin-right: 6px; }
+.ficha { position: relative; }
+.ficha input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ficha span { display: block; padding: 5px 12px; border: 1px solid var(--linea); border-radius: 6px; color: var(--suave); }
+.ficha input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--fondo); }
+.ficha input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+.error { color: var(--acento); }
+
+.cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.trabajo { padding: 14px 0; border-top: 1px solid var(--linea); display: grid; gap: 8px; }
+.trabajo .fila { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 13px; color: var(--suave); }
+.barra { height: 6px; border-radius: 3px; background: var(--hueco); overflow: hidden; margin-bottom: 5px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .4s; }
+.hecha .barra i, .omitida .barra i { width: 100%; background: var(--suave); }
+.omitida { opacity: .45; }
+.espera .barra i { width: 30%; animation: vaiven 1.4s ease-in-out infinite alternate; }
+@keyframes vaiven { to { transform: translateX(233%); } }
+@media (prefers-reduced-motion: reduce) { .espera .barra i { animation: none; } .barra i { transition: none; } }
+.detalle { font-size: 13px; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+.cancion { background: var(--placa); border: 1px solid var(--linea); border-radius: 8px; }
+.cancion + .cancion { margin-top: 10px; }
+.cancion > summary { padding: 14px 16px; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; }
+.interior { padding: 0 16px 16px; display: grid; gap: 14px; }
+.pista { display: grid; grid-template-columns: 30px 76px 1fr 112px 174px 44px 68px 60px; gap: 12px; align-items: center; min-height: 46px; border-top: 1px solid var(--linea); }
+.pista .marca { display: grid; place-items: center; width: 30px; height: 44px; }
+.pista input[type=checkbox] { width: 19px; height: 19px; margin: 0; accent-color: var(--tinta); cursor: pointer; }
+.pista.izq input { accent-color: var(--izq); }
+.pista.der input { accent-color: var(--der); }
+.pista.izq .nom { color: var(--izq); }
+.pista.der .nom { color: var(--der); }
+.nom { font-weight: 600; }
+.sonando { background: var(--acento) !important; border-color: var(--acento) !important; color: var(--sobre-acento); }
+.pista select { font: inherit; color: inherit; width: 100%; padding: 6px 4px; border: 1px solid var(--linea); border-radius: 6px; background: var(--placa); cursor: pointer; }
+.pista .quitar, .pista .editar { font-size: 13px; justify-self: end; }
+.confirmar { grid-column: 3 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.escuchas { display: flex; gap: 6px; }
+.escuchas button { min-width: 84px; }
+
+.union { background: var(--hueco); border-radius: 6px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.union p { color: var(--suave); }
+.mano { padding: 5px 12px; border-radius: 6px; color: var(--sobre-mano); font-weight: 600; }
+.mano.i { background: var(--izq); } .mano.d { background: var(--der); }
+.union .principal { margin-left: auto; }
+.resultado { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 6px 0; }
+.resultado strong { flex: 1; min-width: 140px; }
+.pie { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.vacio { color: var(--suave); padding: 18px 0; border-top: 1px solid var(--linea); }
+
+#reproductor { position: fixed; inset: auto 0 0; background: var(--placa); border-top: 1px solid var(--linea); padding: 12px 24px; }
+#reproductor > div { max-width: 880px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 230px) 1fr auto; gap: 14px; align-items: center; }
+/* La barra de avance es el propio dibujo de densidad; el control va encima, transparente. */
+.avance { position: relative; height: 44px; border-radius: 4px; }
+.avance:has(:focus-visible) { outline: 2px solid var(--acento); outline-offset: 2px; }
+.avance canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.avance input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; appearance: none; }
+.avance input::-webkit-slider-thumb { appearance: none; width: 1px; height: 44px; }
+.avance input::-moz-range-thumb { width: 1px; height: 44px; border: 0; }
+@media (max-width: 640px) {
+  body { padding: 20px 16px 150px; }
+  .url { flex-direction: column; }
+  .pista { grid-template-columns: 30px 1fr auto; padding: 8px 0; gap: 4px 10px; }
+  .pista .nivel, .pista .escuchas, .confirmar { grid-column: 2 / -1; justify-content: flex-start; }
+  .pista .editar { grid-column: 2; justify-self: start; }
+  .pista .bajar { grid-column: 3; justify-self: end; }
+  .pista .quitar { grid-column: 3; }
+  .pista .hueco { display: none; }
+  .pista .confirmar .detalle { text-align: left; }
+  .pista .detalle { text-align: right; }
+  .union .principal { margin-left: 0; }
+  #reproductor { padding: 12px 16px; }
+  #reproductor > div { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .avance { grid-column: 1 / -1; grid-row: 2; }
+}
+</style>
+</head>
+<body>
+<main>
+  <form class="nueva" id="nueva">
+    <h1>Panel de audio</h1>
+    <div class="url">
+      <input id="url" type="text" inputmode="url" autocomplete="off" aria-label="Enlace de YouTube" placeholder="Pega un enlace de YouTube">
+      <button class="principal">Procesar</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+  </form>
+  <section id="zona-trabajos" hidden>
+    <div class="cabecera"><h2>Trabajos</h2><button class="texto" id="limpiar">Quitar terminados</button></div>
+    <div id="trabajos"></div>
+  </section>
+  <section>
+    <div class="cabecera"><h2>Canciones</h2></div>
+    <div id="canciones"></div>
+  </section>
+</main>
+<div id="reproductor" hidden><div>
+  <button id="pausa">Pausa</button>
+  <div class="titulo"><span class="nom" id="suena"></span><br><span class="detalle" id="suena-de"></span></div>
+  <div class="avance"><canvas id="dibujo"></canvas><input id="posicion" type="range" min="0" max="1000" step="any" value="0" aria-label="Posición"></div>
+  <span class="detalle" id="tiempo">0:00</span>
+</div></div>
+<audio id="audio" preload="auto"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let datos = null, sonando = null, previo = '';
+const marcadas = {};   // canción -> [mano izquierda, mano derecha] o una sola
+const abiertas = {};   // canción -> desplegada o no
+const NIVELES = { original: 'Original', media: 'Media', facil: 'Fácil', muyfacil: 'Muy fácil', editado: 'Editada' };
+const niveles = JSON.parse(localStorage.getItem('niveles') || '{}');  // "canción/pista" -> nivel elegido
+let porQuitar = null;  // "canción/pista" pendiente de confirmar
+let porEditar = null;  // "canción/pista" que ya tiene versión editada y hay que elegir
+const pedidas = {};    // canción -> pistas que faltan y se han marcado
+
+function el(tipo, props = {}, ...hijos) {
+  const e = document.createElement(tipo);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e) e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  e.append(...hijos.filter(h => h != null && h !== false));
+  return e;
+}
+
+async function enviar(ruta, cuerpo) {
+  let r;
+  try {
+    r = await fetch(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  } catch { throw new Error('El panel está cerrado. Vuelve a abrir abrir.bat.'); }
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error);
+  return d;
+}
+function fallo(texto) { $('error').textContent = texto || ''; $('error').hidden = !texto; }
+async function intentar(f) { fallo(); try { await f(); await refrescar(true); } catch (e) { fallo(e.message); $('error').scrollIntoView({ block: 'center' }); } }
+
+function ficha(pista, marcada, alCambiar) {
+  return el('label', { class: 'ficha' }, el('input', { type: 'checkbox', checked: marcada, onchange: e => alCambiar(e.target.checked) }), el('span', {}, pista.nombre));
+}
+
+/* ---- escuchar ---- */
+const reloj = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00';
+function escuchar(ruta, nombre, cancion, pista) {
+  if (sonando?.ruta === ruta) return audio.paused ? audio.play() : audio.pause();
+  // Dentro de la misma canción se mantiene el punto, para comparar pistas.
+  const punto = sonando?.cancion === cancion.id ? audio.currentTime : 0;
+  sonando = { ruta, cancion: cancion.id, pista };
+  audio.src = ruta;
+  audio.currentTime = punto;
+  audio.play().catch(() => {});
+  $('reproductor').hidden = false;
+  $('suena').textContent = nombre;
+  $('suena-de').textContent = 'Preparando…';
+  sonando.titulo = cancion.nombre;
+  pintarSonando();
+  pedirDensidad(sonando);
+}
+
+/* ---- densidad de notas en la barra de avance ---- */
+async function pedirDensidad(actual) {
+  dibujar();
+  try {
+    const r = await fetch(actual.ruta.replace('/archivo/', '/densidad/'));
+    if (r.ok) actual.densidad = await r.json();
+  } catch { /* sin densidad queda la línea lisa */ }
+  if (actual === sonando) dibujar();
+}
+function dibujar() {
+  const lienzo = $('dibujo'), ancho = lienzo.clientWidth, alto = lienzo.clientHeight, escala = devicePixelRatio || 1;
+  if (!ancho) return;
+  lienzo.width = ancho * escala; lienzo.height = alto * escala;
+  const g = lienzo.getContext('2d');
+  g.scale(escala, escala);
+  const tono = nombre => { lienzo.style.color = `var(${nombre})`; return getComputedStyle(lienzo).color; };
+  const { paso = .5, pistas = [] } = sonando?.densidad || {};
+  const total = audio.duration || Math.max(1, ...pistas.map(p => p.notas.length * paso));
+  const x = ancho * Math.min(1, audio.currentTime / total);
+  const manos = pistas.length === 2 && pistas.every(p => p.mano);
+  const medio = manos ? alto / 2 : alto - 1;
+  g.fillStyle = tono('--linea'); g.fillRect(0, medio, ancho, 1);
+  // Con dos manos, la derecha crece hacia arriba y la izquierda hacia abajo.
+  for (const p of pistas) {
+    const mano = manos && p.mano, abajo = mano === 'izq', alcance = medio - 3;
+    const sonado = tono(mano ? `--${mano}` : '--acento'), pendiente = mano ? sonado : tono('--suave');
+    const columnas = [];
+    for (let c = 0; c < ancho; c += 3) {  // media de notas en el tramo que ocupa cada columna
+      const a = Math.floor(c / ancho * total / paso), b = Math.max(a + 1, Math.ceil((c + 3) / ancho * total / paso));
+      const tramo = p.notas.slice(a, b);
+      columnas.push(tramo.reduce((t, n) => t + n, 0) / (b - a));
+    }
+    const tope = Math.max(...columnas, 1e-6);
+    columnas.forEach((n, k) => {
+      if (!n) return;
+      const h = Math.max(2, alcance * n / tope), c = k * 3;
+      g.fillStyle = c < x ? sonado : pendiente;
+      g.globalAlpha = c < x ? 1 : .5;
+      g.fillRect(c, abajo ? medio + 1 : medio - h, 2, h);
+    });
+  }
+  g.globalAlpha = 1;
+  if (!pistas.length) { g.fillStyle = tono('--acento'); g.fillRect(0, medio - 3, x, 4); }
+  g.fillStyle = tono('--tinta'); g.fillRect(Math.min(x, ancho - 2), 0, 2, alto);
+}
+addEventListener('resize', dibujar);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dibujar);
+function pintarSonando() {
+  document.querySelectorAll('[data-ruta]').forEach(b => {
+    const activa = b.dataset.ruta === sonando?.ruta;
+    b.classList.toggle('sonando', activa);
+    b.setAttribute('aria-pressed', activa && !audio.paused);
+  });
+  $('pausa').textContent = audio.paused ? 'Seguir' : 'Pausa';
+}
+audio.addEventListener('playing', () => { $('suena-de').textContent = sonando.titulo; pintarSonando(); });
+audio.addEventListener('pause', pintarSonando);
+audio.addEventListener('error', () => { if (sonando) $('suena-de').textContent = 'No se ha podido reproducir'; });
+audio.addEventListener('timeupdate', () => {
+  $('tiempo').textContent = `${reloj(audio.currentTime)} / ${reloj(audio.duration)}`;
+  if (audio.duration) $('posicion').value = 1000 * audio.currentTime / audio.duration;
+  $('posicion').setAttribute('aria-valuetext', $('tiempo').textContent);
+  dibujar();
+});
+audio.addEventListener('durationchange', dibujar);
+$('posicion').addEventListener('input', e => { if (audio.duration) audio.currentTime = audio.duration * e.target.value / 1000; });
+$('pausa').addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
+const boton = (texto, ruta, nombre, c, pista) => el('button', { type: 'button', 'data-ruta': ruta, 'aria-label': `Escuchar ${nombre}`, onclick: () => escuchar(ruta, nombre, c, pista) }, texto);
+
+/* ---- trabajos ---- */
+function pintarTrabajo(t) {
+  const vivo = t.estado === 'en cola' || t.estado === 'en marcha';
+  const texto = t.estado === 'en marcha' ? t.mensaje + (t.avance != null ? `, ${Math.round(t.avance)} %` : '…')
+    : { 'en cola': 'En cola', hecho: 'Terminado', cancelado: 'Cancelado', error: t.mensaje }[t.estado];
+  return el('div', { class: 'trabajo' },
+    el('div', { class: 'fila' }, el('span', { class: 'titulo', title: t.titulo }, t.titulo),
+      vivo && el('button', { type: 'button', onclick: () => intentar(() => enviar('/api/cancelar', { id: t.id })) }, 'Cancelar')),
+    el('div', { class: 'etapas' }, ...t.etapas.map(e => {
+      const activa = e.estado === 'en marcha' && vivo;
+      const i = el('i'); if (activa && t.avance != null) i.style.width = t.avance + '%';
+      return el('div', { class: activa && t.avance == null ? 'espera' : e.estado }, el('div', { class: 'barra' }, i), e.nombre);
+    })),
+    el('p', { class: t.estado === 'error' ? 'error' : 'detalle' }, texto),
+    t.avisos.length > 0 && el('p', { class: 'detalle' }, t.avisos.join('. ')));
+}
+
+/* ---- canciones ---- */
+function marcar(c, id, si) {
+  let m = (marcadas[c.id] || []).filter(x => x !== id);
+  if (si) m.push(id);
+  if (m.length === 2) {  // la más grave empieza en la izquierda
+    const altura = x => c.pistas.find(p => p.id === x).altura;
+    m.sort((a, b) => altura(a) - altura(b));
+  }
+  marcadas[c.id] = m;
+  pintar();
+}
+const nivelDe = (c, p) => niveles[`${c.id}/${p}`] || 'original';
+const rutaMidi = (c, p, tipo) => `/archivo/${tipo}/${c.id}/${p}${nivelDe(c, p) === 'original' ? '' : '.' + nivelDe(c, p)}`;
+const conNivel = (c, p) => nivelDe(c, p.id) === 'original' ? p.nombre : `${p.nombre} ${nivelDe(c, p.id) === 'editado' ? 'editado' : NIVELES[nivelDe(c, p.id)].toLowerCase()}`;
+
+function cambiarNivel(c, p, nivel) {
+  const antes = rutaMidi(c, p.id, 'midi-audio'), clave = `${c.id}/${p.id}`, previo = nivelDe(c, p.id);
+  niveles[clave] = nivel;
+  pintar();
+  intentar(async () => {
+    try { if (nivel !== 'original' && nivel !== 'editado') await enviar('/api/simplificar', { cancion: c.id, pista: p.id, nivel }); }
+    catch (e) { niveles[clave] = previo; throw e; }
+    finally { localStorage.setItem('niveles', JSON.stringify(niveles)); }
+    // Si esa pista estaba sonando, sigue en el mismo punto con la versión nueva.
+    if (sonando?.ruta === antes && !audio.paused && nivelDe(c, p.id) === nivel && nivel !== previo) escuchar(rutaMidi(c, p.id, 'midi-audio'), `${conNivel(c, p)}, MIDI`, c, p.id);
+  });
+}
+function abrirEditor(cuerpo, alAbrir) {
+  // La pestaña se abre ya, dentro del clic, para que el navegador no la bloquee.
+  const nombre = 'editor-' + cuerpo.cancion + '-' + (cuerpo.union || cuerpo.pista);
+  const pestana = window.open('', nombre);
+  audio.pause();
+  intentar(async () => {
+    try {
+      const { abrir } = await enviar('/api/editar', cuerpo);
+      if (!pestana) throw new Error('El navegador ha bloqueado la pestaña del editor. Permite las ventanas emergentes de este panel.');
+      // Si ese MIDI ya está abierto se vuelve a su pestaña, sin perder lo que haya sin guardar.
+      const abre = d => new URL(d, location).searchParams.get('open');
+      const yaAbierto = pestana.location.href !== 'about:blank' && abre(pestana.location.href) === abre(abrir);
+      if (!yaAbierto) pestana.location = abrir; else if (cuerpo.de_nuevo) pestana.location.reload();
+      pestana.focus();
+      alAbrir?.();
+    } catch (e) { if (pestana?.location.href === 'about:blank') pestana.close(); throw e; }
+  });
+}
+function editarPista(c, p, deNuevo) {
+  porEditar = null;
+  abrirEditor({ cancion: c.id, pista: p.id, nivel: nivelDe(c, p.id), de_nuevo: deNuevo }, () => {
+    niveles[`${c.id}/${p.id}`] = 'editado';  // lo que se escucha y se une pasa a ser lo editado
+    localStorage.setItem('niveles', JSON.stringify(niveles));
+  });
+}
+function quitar(c, p) {
+  porQuitar = null;
+  if (sonando && sonando.cancion === c.id && sonando.pista === p.id) {  // soltar el archivo antes de borrarlo
+    audio.pause(); audio.removeAttribute('src'); audio.load(); sonando = null; $('reproductor').hidden = true;
+  }
+  marcadas[c.id] = (marcadas[c.id] || []).filter(x => x !== p.id);
+  delete niveles[`${c.id}/${p.id}`];
+  localStorage.setItem('niveles', JSON.stringify(niveles));
+  intentar(() => enviar('/api/eliminar', { cancion: c.id, pista: p.id }));
+}
+function pintarPista(c, p, m, dos) {
+  const lado = dos ? (m[0] === p.id ? ' izq' : m[1] === p.id ? ' der' : '') : '';
+  const nivel = nivelDe(c, p.id), foco = `${c.id}-${p.id}`;
+  const notas = nivel === 'original' ? p.notas : p.niveles?.[nivel];
+  const cuenta = !p.midi ? (p.vacia ? 'Sin notas' : p.admite_midi ? 'Sin MIDI' : 'Solo audio')
+    : notas == null ? 'Simplificando…' : `${notas.toLocaleString('es')} notas`;
+  const marca = p.midi ? el('label', { class: 'marca' }, el('input', { type: 'checkbox', checked: m.includes(p.id), disabled: dos && !m.includes(p.id), 'aria-label': `Unir ${p.nombre}`, 'data-foco': foco, onchange: e => marcar(c, p.id, e.target.checked) })) : el('span');
+  const nom = el('span', { class: 'nom' }, p.nombre);
+  if (porQuitar === `${c.id}/${p.id}`) return el('div', { class: 'pista' + lado }, marca, nom, el('div', { class: 'confirmar' },
+    el('span', { class: 'detalle' }, p.midi ? '¿Eliminar su audio y su MIDI? Van a la papelera.' : '¿Eliminar esta pista? Va a la papelera.'),
+    el('button', { type: 'button', 'data-foco': `${foco}-si`, onclick: () => quitar(c, p) }, 'Eliminar'),
+    el('button', { type: 'button', onclick: () => { porQuitar = null; pintar(); } }, 'Cancelar')));
+  if (porEditar === `${c.id}/${p.id}`) return el('div', { class: 'pista' + lado }, marca, nom, el('div', { class: 'confirmar' },
+    el('span', { class: 'detalle' }, 'Ya tienes una versión editada.'),
+    el('button', { type: 'button', 'data-foco': `${foco}-seguir`, onclick: () => { niveles[`${c.id}/${p.id}`] = 'editado'; editarPista(c, p, false); } }, 'Seguir con ella'),
+    el('button', { type: 'button', title: 'La versión editada actual va a la papelera', onclick: () => editarPista(c, p, true) }, `Empezar desde ${NIVELES[nivel]}`),
+    el('button', { type: 'button', onclick: () => { porEditar = null; pintar(); } }, 'Cancelar')));
+  return el('div', { class: 'pista' + lado }, marca, nom,
+    el('span', { class: 'detalle' }, cuenta),
+    p.midi ? el('div', { class: 'nivel' }, el('select', { 'aria-label': `Dificultad de ${p.nombre}`, 'data-foco': `${foco}-nivel`, onchange: e => cambiarNivel(c, p, e.target.value) },
+      ...Object.entries(NIVELES).filter(([id]) => id !== 'editado' || p.niveles?.editado != null).map(([id, n]) => el('option', { value: id, selected: id === nivel }, n)))) : el('span', { class: 'hueco' }),
+    el('div', { class: 'escuchas' },
+      p.audio && boton('Audio', `/archivo/audio/${c.id}/${p.id}`, `${p.nombre}, audio`, c, p.id),
+      p.midi && boton('MIDI', rutaMidi(c, p.id, 'midi-audio'), `${conNivel(c, p)}, MIDI`, c, p.id)),
+    p.midi ? el('button', { type: 'button', class: 'texto editar', 'aria-label': `Editar MIDI de ${conNivel(c, p)}`, onclick: () => {
+      if (nivel === 'editado' || p.niveles?.editado == null) return editarPista(c, p, false);
+      porEditar = `${c.id}/${p.id}`; porQuitar = null; pintar(); document.querySelector(`[data-foco="${foco}-seguir"]`)?.focus();
+    } }, 'Editar') : el('span', { class: 'hueco' }),
+    p.midi ? el('a', { class: 'detalle bajar', href: rutaMidi(c, p.id, 'midi'), 'aria-label': `Descargar MIDI de ${conNivel(c, p)}` }, 'Descargar') : el('span', { class: 'hueco' }),
+    el('button', { type: 'button', class: 'texto quitar', 'aria-label': `Eliminar ${p.nombre}`, onclick: () => { porQuitar = `${c.id}/${p.id}`; porEditar = null; pintar(); document.querySelector(`[data-foco="${foco}-si"]`)?.focus(); } }, 'Eliminar'));
+}
+function pintarCancion(c, i) {
+  const m = (marcadas[c.id] || []).filter(x => c.pistas.some(p => p.id === x && p.midi));
+  const nombre = id => conNivel(c, c.pistas.find(p => p.id === id));
+  const dos = m.length === 2;
+  const con = c.pistas.filter(p => p.midi).length;
+  const faltan = datos.pistas.filter(p => !c.pistas.some(q => q.id === p.id) || (p.admite_midi && c.pistas.some(q => q.id === p.id && !q.midi && !q.vacia)));
+  const pedir = pedidas[c.id] ||= new Set();
+  const base = `/archivo/`;
+  const d = el('details', { class: 'cancion', open: abiertas[c.id] ?? i === 0 },
+    el('summary', {}, c.nombre),
+    el('div', { class: 'interior' },
+      c.pistas.length > 0 && el('div', {}, ...c.pistas.map(p => pintarPista(c, p, m, dos))),
+      con > 1 && el('div', { class: 'union' }, ...(dos ? [
+        el('span', { class: 'mano i' }, `Izquierda: ${nombre(m[0])}`),
+        el('button', { type: 'button', onclick: () => { marcadas[c.id] = [m[1], m[0]]; pintar(); } }, 'Intercambiar'),
+        el('span', { class: 'mano d' }, `Derecha: ${nombre(m[1])}`),
+        el('button', { type: 'button', class: 'principal', onclick: e => { e.target.disabled = true; intentar(() => enviar('/api/unir', { cancion: c.id, izquierda: m[0], derecha: m[1], niveles: { [m[0]]: nivelDe(c, m[0]), [m[1]]: nivelDe(c, m[1]) } })).finally(() => e.target.disabled = false); } }, 'Unir para Synthesia'),
+      ] : [el('p', {}, m.length ? 'Marca otra pista para unirlas.' : 'Marca dos pistas para unir sus MIDI en un archivo para Synthesia.')])),
+      c.uniones.length > 0 && el('div', {}, el('h3', { class: 'detalle' }, 'MIDI unidos, izquierda + derecha'), ...c.uniones.map(u => el('div', { class: 'resultado' },
+        el('strong', {}, u.nombre),
+        boton('Escuchar', `${base}union-audio/${c.id}/${u.id}`, u.nombre, c),
+        datos.synthesia && el('button', { type: 'button', 'aria-label': `Abrir ${u.nombre} en Synthesia`, onclick: e => {
+          audio.pause();  // para que no suenen los dos a la vez
+          e.target.disabled = true; setTimeout(() => e.target.disabled = false, 3000);  // evita abrirlo dos veces
+          intentar(() => enviar('/api/synthesia', { cancion: c.id, union: u.id }));
+        } }, 'Abrir en Synthesia'),
+        el('button', { type: 'button', class: 'texto', style: 'font-size: 13px', 'aria-label': `Editar ${u.nombre}`, onclick: () => abrirEditor({ cancion: c.id, union: u.id }) }, 'Editar'),
+        el('a', { class: 'detalle', href: `${base}union/${c.id}/${u.id}` }, 'Descargar')))),
+      !c.pistas.length && c.original && el('div', {}, el('button', { type: 'button', class: 'principal', onclick: () => intentar(() => enviar('/api/trabajos', { cancion: c.id })) }, 'Separar en pistas')),
+      faltan.length > 0 && c.pistas.length > 0 && c.original && el('div', { class: 'fichas' }, el('span', {}, 'Volver a añadir'),
+        ...faltan.map(p => ficha(p, pedir.has(p.id), si => { si ? pedir.add(p.id) : pedir.delete(p.id); pintar(); })),
+        el('button', { type: 'button', disabled: !pedir.size, onclick: () => intentar(async () => { await enviar('/api/trabajos', { cancion: c.id, pistas: [...pedir] }); pedir.clear(); }) }, 'Procesar')),
+      el('div', { class: 'pie' },
+        c.original && el('button', { type: 'button', class: 'texto', onclick: () => escuchar(`${base}audio/${c.id}/original`, 'Canción original', c) }, 'Escuchar original'),
+        c.pistas.some(p => p.audio) && el('button', { type: 'button', class: 'texto', onclick: () => intentar(() => enviar('/api/abrir', { cancion: c.id, carpeta: 'pistas' })) }, 'Abrir carpeta de pistas'),
+        con > 0 && el('button', { type: 'button', class: 'texto', onclick: () => intentar(() => enviar('/api/abrir', { cancion: c.id, carpeta: 'midis' })) }, 'Abrir carpeta de MIDI'),
+        c.uniones.length > 0 && el('button', { type: 'button', class: 'texto', onclick: () => intentar(() => enviar('/api/abrir', { cancion: c.id, carpeta: 'uniones' })) }, 'Abrir carpeta de unidos'))));
+  d.addEventListener('toggle', () => { abiertas[c.id] = d.open; });
+  return d;
+}
+
+function pintar() {
+  const foco = document.activeElement?.dataset?.foco;
+  $('zona-trabajos').hidden = !datos.trabajos.length;
+  $('limpiar').hidden = !datos.trabajos.some(t => !['en cola', 'en marcha'].includes(t.estado));
+  $('trabajos').replaceChildren(...datos.trabajos.map(pintarTrabajo));
+  const firmar = () => JSON.stringify([datos.canciones, datos.synthesia, marcadas, niveles, porQuitar, porEditar, Object.values(pedidas).map(s => [...s])]);
+  const firma = firmar();
+  if (firma !== previo) {  // no se rehace la lista si no ha cambiado
+    $('canciones').replaceChildren(...(datos.canciones.length ? datos.canciones.map(pintarCancion)
+      : [el('p', { class: 'vacio' }, 'Todavía no hay canciones. Pega un enlace arriba para empezar.')]));
+    previo = firmar();
+    pintarSonando();
+    if (foco) document.querySelector(`[data-foco="${foco}"]`)?.focus();
+  }
+}
+
+/* ---- arranque ---- */
+async function refrescar(ya) {
+  try {
+    const r = await fetch('/api/estado');
+    const nuevos = await r.json();
+    datos = nuevos;
+    if ($('error').dataset.caido) { delete $('error').dataset.caido; fallo(); }
+    pintar();
+  } catch (e) {
+    if (e instanceof TypeError) { fallo('El panel está cerrado. Vuelve a abrir abrir.bat.'); $('error').dataset.caido = 1; } else throw e;
+  }
+  if (!ya) setTimeout(refrescar, 1500);
+}
+$('nueva').addEventListener('submit', e => {
+  e.preventDefault();
+  intentar(async () => { await enviar('/api/trabajos', { url: $('url').value }); $('url').value = ''; });
+});
+$('limpiar').addEventListener('click', () => intentar(() => enviar('/api/limpiar', {})));
+refrescar();
+</script>
+</body>
+</html>

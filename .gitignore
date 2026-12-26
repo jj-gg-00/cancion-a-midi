@@ -1,0 +1,18 @@
+# Se instala solo con instalar.bat
+/herramientas/
+/*/env/
+/*/python/
+/*/uv/
+/*/bin/
+/*/instalado.ok
+*.tmp
+*.parcial
+__pycache__/
+/bs-roformer-sw/modelos/
+
+# Tu música y lo que se genera con ella
+/yt-dlp-audio/descargas/
+/bs-roformer-sw/pistas/
+/pistas-a-midi/midis/
+/panel-audio/uniones/
+/panel-audio/escucha/
