@@ -1,41 +1,38 @@
-# Pistas a MIDI
+# Stems to MIDI
 
-Convierte en MIDI las pistas que genera `bs-roformer-sw`.
+Turns the stems made by `bs-roformer-sw` into MIDI.
 
-## Uso
-
-Haz doble clic en `convertir.bat`: convierte las canciones nuevas de
-`..\bs-roformer-sw\pistas`. El resultado queda en `midis\<nombre de la canción>`,
-con un archivo por pista.
+Double-click `convertir.bat` to convert the new songs in `..\bs-roformer-sw\pistas`. The result goes
+to `midis\<song name>`, one file per stem.
 
 ```powershell
 .\convertir.bat -p piano bass
 ```
 
-| Opción | Para qué |
+| Option | What it does |
 | --- | --- |
-| `-p piano bass` | Convertir solo esas pistas: `piano`, `bass`, `guitar`, `vocals`, `other` |
-| `-o "D:\Midis"` | Guardar en otra carpeta |
-| `-r` | Volver a convertir las que ya estaban hechas |
+| `-p piano bass` | Convert only these stems: `piano`, `bass`, `guitar`, `vocals`, `other` |
+| `-o "D:\Midis"` | Save to another folder |
+| `-r` | Convert again even if it was already done |
 
-Para una sola canción, pasa la ruta de su carpeta.
+For a single song, pass the path to its folder.
 
-## Unir y escuchar
+## Merge, simplify and listen
 
-Con el Python del módulo (`env\Scripts\python.exe`):
+With the module's Python (`env\Scripts\python.exe`):
 
-- `unir.py IZQUIERDA.mid DERECHA.mid SALIDA.mid`: junta dos MIDI, una pista por mano, para Synthesia.
-- `simplificar.py piano.mid`: crea `piano.media.mid`, `piano.facil.mid` y `piano.muyfacil.mid`, más fáciles de tocar con una mano.
-- `escuchar.py ENTRADA.mid SALIDA.mp3`: genera un audio para oír el MIDI.
+- `unir.py LEFT.mid RIGHT.mid OUTPUT.mid`: merges two MIDI files, one track per hand.
+- `simplificar.py piano.mid`: creates `piano.media.mid`, `piano.facil.mid` and `piano.muyfacil.mid`,
+  which are easier to play with one hand.
+- `escuchar.py INPUT.mid OUTPUT.mp3`: renders the MIDI to audio.
 
-## Qué esperar
+## What to expect
 
-Hay dos conversores y el módulo elige en cada pista:
+There are two transcribers, and the module picks one for each stem:
 
-- **Transkun:** el más preciso con piano, bajo y guitarra. Con sintetizadores y sonidos
-  sostenidos recorta las notas a un instante.
-- **Basic Pitch:** siempre en la voz y en «Resto». En las demás pistas se usa cuando las
-  notas de Transkun explican mucho menos sonido que las suyas.
+- **Transkun:** the most accurate for piano, bass and guitar. It cuts synthesizers and sustained
+  sounds down to an instant.
+- **Basic Pitch:** always used for vocals and "other". For the remaining stems, it is used when
+  Transkun's notes explain much less of the sound.
 
-La batería no se convierte. En «Resto» suelen mezclarse varios instrumentos, que acaban
-juntos en el mismo MIDI.
+Drums are not converted. "Other" often mixes several instruments, which end up in the same MIDI.

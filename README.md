@@ -1,89 +1,82 @@
-# Canción a MIDI
+# Canción a MIDI (song to MIDI)
 
-Convierte una canción en MIDI para tocarla al piano, desde un panel en tu navegador. Todo se
-procesa en tu equipo.
+Turn a song into MIDI you can play on the piano, from a panel in your browser. Everything runs on
+your own computer.
 
-*English summary [below](#english).*
+> The interface and the installer are in Spanish. This guide gives the button names with their
+> meaning.
 
-![Panel con las pistas de una canción, sus MIDI y la unión para dos manos](docs/panel.jpg)
+![Panel showing a song's stems, their MIDI files and the two-hand merge](docs/panel.jpg)
 
-- **Separa** la canción en piano, bajo, guitarra, voz, batería y resto.
-- **Convierte** cada pista en MIDI, menos la batería.
-- **Compara** el audio y el MIDI de cada pista en el mismo punto de la canción.
-- **Simplifica** lo que sea difícil de tocar, con tres niveles.
-- **Edita** las notas en un piano roll incluido.
-- **Une** dos pistas en un MIDI con una mano en cada una, listo para Synthesia o cualquier
-  programa que lea MIDI.
+- **Split** a song into piano, bass, guitar, vocals, drums and other.
+- **Transcribe** every stem to MIDI, except the drums.
+- **Compare** a stem's audio and MIDI at the same point of the song.
+- **Simplify** parts that are hard to play, with three levels.
+- **Edit** the notes in the built-in piano roll.
+- **Merge** two stems into one MIDI with one hand each, ready for Synthesia or any program that
+  reads MIDI.
 
-## Qué necesitas
+## Requirements
 
-- Windows 10 u 11 de 64 bits y conexión a internet para instalar.
-- Unos 20 GB libres durante la instalación; después ocupa unos 9 GB.
-- Recomendable: tarjeta NVIDIA con 4 GB o más. En un portátil con RTX 3050, separar tarda casi lo que
-  dura la canción; sin tarjeta, unas 6 veces más de lo que dura.
+- 64-bit Windows 10 or 11, and an internet connection to install.
+- About 20 GB free while installing; it takes about 9 GB afterwards.
+- Recommended: an NVIDIA card with 4 GB or more. On an RTX 3050 laptop, splitting takes almost as
+  long as the song itself; without a card, roughly 6 times the song's length.
 
-No hace falta tener Python ni nada más instalado.
+You don't need Python or anything else beforehand.
 
-## Instalar
+## Install
 
-1. Pulsa **Code → Download ZIP** y extráelo en una ruta corta, como `C:\Users\TU_USUARIO\cancion-a-midi`.
-2. Haz doble clic en `instalar.bat`. Si Windows avisa de que no conoce el archivo, pulsa **Más
-   información → Ejecutar de todas formas**.
-3. Abre **Panel de audio** desde el escritorio.
+1. Click **Code → Download ZIP** and extract it to a short path, such as
+   `C:\Users\YOUR_USER\cancion-a-midi`.
+2. Double-click `instalar.bat`. If Windows doesn't recognize the file, click **More info → Run
+   anyway**.
+3. Open **Panel de audio** from the desktop.
 
-Si la instalación se corta, vuelve a abrir `instalar.bat`: sigue donde se quedó.
+If the installation is interrupted, open `instalar.bat` again: it picks up where it left off.
 
-| Opción | Para qué |
+| Option | What it does |
 | --- | --- |
-| `instalar.bat -Cpu` | No usar la tarjeta gráfica |
-| `instalar.bat -Reparar` | Instalar todo de nuevo |
-| `instalar.bat -Actualizar` | Actualizar yt-dlp si las descargas dejan de funcionar |
+| `instalar.bat -Cpu` | Don't use the graphics card |
+| `instalar.bat -Reparar` | Reinstall everything |
+| `instalar.bat -Actualizar` | Update yt-dlp if downloads stop working |
 
-Para desinstalar, borra la carpeta y el acceso directo. No cambia nada más del sistema, salvo
-los componentes de Visual C++ si faltaban.
+To uninstall, delete the folder and the shortcut. Nothing else on the system changes, except for
+the Visual C++ components if they were missing.
 
-## Usar
+## Use
 
-Pega un enlace en el panel, o copia tu propio audio en `yt-dlp-audio\descargas` y pulsa **Separar
-en pistas**. El resto está explicado en [panel-audio](panel-audio/README.md).
+Paste a link into the panel and click **Procesar** (process), or copy your own audio into
+`yt-dlp-audio\descargas` and click **Separar en pistas** (split into stems). The rest is explained in
+[panel-audio](panel-audio/README.md).
 
-Los mejores resultados salen con piano, bajo y guitarra. Con sintetizadores o varios instrumentos
-mezclados, el MIDI es orientativo.
+Piano, bass and guitar give the best results. With synthesizers or several instruments mixed
+together, treat the MIDI as a starting point.
 
-## Cómo está hecho
+## How it's built
 
-Cada carpeta es un módulo que también funciona por separado:
+Each folder is a module that also works on its own:
 
-| Carpeta | Qué hace | Se apoya en |
+| Folder | What it does | Built on |
 | --- | --- | --- |
-| [`yt-dlp-audio`](yt-dlp-audio/README.md) | Descarga el audio | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
-| [`bs-roformer-sw`](bs-roformer-sw/README.md) | Separa en pistas | [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), BS-RoFormer SW |
-| [`pistas-a-midi`](pistas-a-midi/README.md) | Convierte, simplifica y une | [Transkun](https://github.com/Yujia-Yan/Skipping-The-Frame-Level), [Basic Pitch](https://github.com/spotify/basic-pitch) |
+| [`yt-dlp-audio`](yt-dlp-audio/README.md) | Downloads the audio | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
+| [`bs-roformer-sw`](bs-roformer-sw/README.md) | Splits it into stems | [audio-separator](https://github.com/nomadkaraoke/python-audio-separator), BS-RoFormer SW |
+| [`pistas-a-midi`](pistas-a-midi/README.md) | Transcribes, simplifies and merges | [Transkun](https://github.com/Yujia-Yan/Skipping-The-Frame-Level), [Basic Pitch](https://github.com/spotify/basic-pitch) |
 | [`editor-midi`](editor-midi/README.md) | Piano roll | [Signal](https://github.com/ryohey/signal) |
-| [`panel-audio`](panel-audio/README.md) | Lo controla todo | Python, sin librerías |
+| [`panel-audio`](panel-audio/README.md) | Controls everything | Python, no libraries |
 
-El panel solo acepta conexiones de tu propio equipo.
+The panel only accepts connections from your own computer.
 
-## Uso responsable
+## Responsible use
 
-Descarga y transforma solo música que tengas derecho a usar, y respeta las condiciones de cada
-sitio. Este proyecto no incluye canciones.
+Only download and transform music you have the right to use, and follow each site's terms. This
+project contains no songs.
 
-## Licencia
+## License
 
-El código de este repositorio es [MIT](LICENSE). El editor incluye Signal (MIT) y sonidos con
-licencia GPL; los detalles están en [`editor-midi`](editor-midi/README.md#licencias). El resto de
-programas y el modelo se descargan al instalar, cada uno con su licencia. La de los pesos de
-BS-RoFormer SW no está clara: compruébala antes de un uso comercial.
+The code in this repository is [MIT](LICENSE). The editor includes Signal (MIT) and GPL-licensed
+sounds; see [`editor-midi`](editor-midi/README.md#licenses). The other programs and the model are
+downloaded during installation, each under its own license. The license of the BS-RoFormer SW
+weights is unclear: check it before any commercial use.
 
-No tiene relación con Synthesia, YouTube ni los proyectos mencionados.
-
-## English
-
-A local, browser-based panel for Windows that turns a song into MIDI: it splits the audio into
-stems, transcribes each one, simplifies hard parts, lets you edit the notes in a piano roll, and
-merges two stems into a two-hand file for Synthesia or any MIDI player. The interface is in Spanish.
-
-Download the ZIP, extract it to a short path and run `instalar.bat`; nothing else is required. It
-needs about 20 GB free while installing. An NVIDIA card is recommended, and `instalar.bat -Cpu`
-runs without one. Only use music you have the rights to.
+Not affiliated with Synthesia, YouTube or any of the projects mentioned.

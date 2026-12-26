@@ -1,28 +1,20 @@
-# Separar canciones en pistas (BS-RoFormer SW)
+# Split songs into stems (BS-RoFormer SW)
 
-Saca 6 pistas de cada canción: voz, batería, bajo, guitarra, piano y resto.
+Extracts 6 stems from each song: vocals, drums, bass, guitar, piano and other.
 
-## Uso
+Double-click `separar.bat` to split the new songs in `..\yt-dlp-audio\descargas`. The stems go to
+`pistas\<song name>`. You can also drag songs or folders onto `separar.bat`.
 
-Haz doble clic en `separar.bat`: separa las canciones nuevas de
-`..\yt-dlp-audio\descargas`. Las pistas quedan en `pistas\<nombre de la canción>`.
-
-También puedes arrastrar canciones o carpetas sobre `separar.bat`.
-
-```powershell
-.\separar.bat
-```
-
-| Opción | Para qué |
+| Option | What it does |
 | --- | --- |
-| `-p piano bass` | Guardar solo esas pistas: `vocals`, `drums`, `bass`, `guitar`, `piano`, `other` |
-| `-f mp3` | Formato de salida: `flac` (por defecto), `wav`, `mp3` |
-| `-o "D:\Pistas"` | Guardar en otra carpeta |
-| `-r` | Volver a separar las que ya estaban hechas |
+| `-p piano bass` | Keep only these stems: `vocals`, `drums`, `bass`, `guitar`, `piano`, `other` |
+| `-f mp3` | Output format: `flac` (default), `wav`, `mp3` |
+| `-o "D:\Stems"` | Save to another folder |
+| `-r` | Split songs again even if they were already done |
 
-## Notas
+## Notes
 
-- En una RTX 3050 Laptop (4 GB) tarda casi lo que dura la canción.
-- La carpeta ocupa varios GB, además de tus `pistas`.
-- `versiones.txt` fija las versiones probadas; `requirements.txt` se usa con tarjetas NVIDIA antiguas.
-- La licencia de los pesos del modelo no está clara: compruébala antes de un uso comercial.
+- On an RTX 3050 Laptop (4 GB) it takes almost as long as the song.
+- The folder takes several GB, plus your stems.
+- `versiones.txt` pins the tested versions; `requirements.txt` is used with older NVIDIA cards.
+- The license of the model weights is unclear: check it before any commercial use.

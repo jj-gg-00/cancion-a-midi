@@ -1,35 +1,31 @@
-# Descargar audio de YouTube
+# Download audio from YouTube
 
-## Uso
+Double-click `descargar.bat`, paste the URL and press Enter. The audio is saved as mp3 in the
+`descargas` folder. The first run installs whatever is missing (needs internet).
 
-Haz doble clic en `descargar.bat`, pega la URL y pulsa Intro.
-El audio se guarda en mp3 en la carpeta `descargas`.
-
-La primera vez instala lo que falte (necesita internet).
-
-Desde PowerShell:
+From PowerShell:
 
 ```powershell
 .\descargar.bat "https://www.youtube.com/watch?v=ID"
 ```
 
-| Opción | Para qué |
+| Option | What it does |
 | --- | --- |
-| `-f m4a` | Otro formato: `mp3` (por defecto), `m4a`, `opus`, `wav` |
-| `-o "D:\Musica"` | Guardar en otra carpeta |
-| `-l` | Descargar la lista de reproducción completa |
+| `-f m4a` | Another format: `mp3` (default), `m4a`, `opus`, `wav` |
+| `-o "D:\Music"` | Save to another folder |
+| `-l` | Download the whole playlist |
 
-Si la URL lleva `&` y falla desde la consola, usa el doble clic y pégala ahí.
+If the URL contains `&` and fails from the console, double-click the file and paste it there.
 
-## Si deja de funcionar
+## If it stops working
 
-YouTube cambia a menudo. Actualiza yt-dlp:
+YouTube changes often. Update yt-dlp:
 
 ```powershell
 .\descargar.bat --actualizar
 ```
 
-## Qué se instala
+## What gets installed
 
-Python 3.13, yt-dlp, FFmpeg y Deno, todo dentro de esta carpeta y de `..\herramientas`,
-sin cambiar el Python del sistema ni el PATH.
+Python 3.13, yt-dlp, FFmpeg and Deno, all inside this folder and `..\herramientas`. Your system's
+Python and PATH are left alone.
